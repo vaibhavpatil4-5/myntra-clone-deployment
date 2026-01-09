@@ -19,23 +19,23 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ap-south-1
+          aws-region: us-east-1
           
 
 
       - name: Log in to Amazon ECR
         run: |
-          aws ecr get-login-password --region ap-south-1 | \
-          docker login --username AWS --password-stdin 323890959625.dkr.ecr.ap-south-1.amazonaws.com
+          aws ecr get-login-password --region us-east-1 | \
+          docker login --username AWS --password-stdin 323890959625.dkr.ecr.us-east-1.amazonaws.com/b14
 
       - name: Build Docker image
         run: |
-          IMAGE_URI=323890959625.dkr.ecr.ap-south-1.amazonaws.com/myntra:${{ github.sha }}
+          IMAGE_URI=323890959625.dkr.ecr.us-east-1.amazonaws.com/myntra:${{ github.sha }}
           docker build -t $IMAGE_URI .
 
       - name: Push image to Amazon ECR 
         run: |
-          IMAGE_URI=323890959625.dkr.ecr.ap-south-1.amazonaws.com/myntra:${{ github.sha }}
+          IMAGE_URI=323890959625.dkr.ecr.us-east-1.amazonaws.com/myntra:${{ github.sha }}
           docker push $IMAGE_URI
 
       - name: Verify image in ECR
@@ -44,7 +44,7 @@ jobs:
           aws ecr describe-images \
             --repository-name myntra \
             --image-ids imageTag=${{ github.sha }} \
-            --region ap-south-1 \
+            --region us-east-1 \
           && echo "✅ Image exists in ECR" \
           || (echo "❌ Image not found in ECR" && exit 1)
 
@@ -70,7 +70,7 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ap-south-1
+          aws-region: us-east-1
 
       - name: Setup kubectl
         uses: azure/setup-kubectl@v4
@@ -80,7 +80,7 @@ jobs:
 
       - name: Update kubeconfig for EKS
         run: |
-          aws eks update-kubeconfig --region ap-south-1 --name ${{ secrets.EKS_CLUSTER_NAME }}
+          aws eks update-kubeconfig --region us-east-1 --name ${{ secrets.EKS_CLUSTER_NAME }}
 
       - name: test kubectl connection 3
         run: |
@@ -88,7 +88,7 @@ jobs:
 
       - name: Update deployment image to new ECR image
         run: |
-          IMAGE_URI=323890959625.dkr.ecr.ap-south-1.amazonaws.com/myntra:${{ github.sha }}
+          IMAGE_URI=323890959625.dkr.ecr.us-east-1.amazonaws.com/myntra:${{ github.sha }}
           echo "Updating k8s/app/deployment-service.yml to use $IMAGE_URI"
           sed -i "s|image: .*|image: $IMAGE_URI|" k8s/app/deployment-service.yml
           echo "--- Updated manifest ---"
